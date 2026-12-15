@@ -8,6 +8,153 @@
     "theme_support_url": "https://support.shopify.com/"
   },
   {
+    "name": "Sona House design tokens",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Brand colours"
+      },
+      {
+        "type": "paragraph",
+        "content": "These colours are used as CSS variables (--sh-color-*) across the homepage and product page sections."
+      },
+      {
+        "type": "color",
+        "id": "sh_color_ink",
+        "label": "Ink (main text)",
+        "default": "#321B20"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_plum",
+        "label": "Plum (hero, footer, selected states)",
+        "default": "#411E27"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_wine",
+        "label": "Wine (accent, buttons, announcement)",
+        "default": "#803842"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_cream",
+        "label": "Cream (page background)",
+        "default": "#FBF6EB"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_light",
+        "label": "Light cream (text on dark)",
+        "default": "#FFF8ED"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_blush",
+        "label": "Blush (trust badges strip)",
+        "default": "#F1E4DB"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_sand",
+        "label": "Sand (film section)",
+        "default": "#F0E2D9"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_gold",
+        "label": "Gold (eyebrows on dark)",
+        "default": "#F1CB9F"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_muted",
+        "label": "Muted text",
+        "default": "#70565A"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_border",
+        "label": "Borders and dividers",
+        "default": "#DDCBC1"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_disabled_bg",
+        "label": "Sold-out background",
+        "default": "#EDE6DC"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_disabled_text",
+        "label": "Sold-out text",
+        "default": "#786C63"
+      },
+      {
+        "type": "color",
+        "id": "sh_color_sale",
+        "label": "Sale badge",
+        "default": "#803842"
+      },
+      {
+        "type": "header",
+        "content": "Fonts"
+      },
+      {
+        "type": "paragraph",
+        "content": "Any Google Fonts family name works. Fonts are exposed as --sh-font-heading and --sh-font-body."
+      },
+      {
+        "type": "checkbox",
+        "id": "sh_load_google_fonts",
+        "label": "Load fonts from Google Fonts",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "sh_font_heading",
+        "label": "Heading font family",
+        "default": "Cormorant Garamond"
+      },
+      {
+        "type": "select",
+        "id": "sh_font_heading_weight",
+        "label": "Heading weight",
+        "default": "500",
+        "options": [
+          {
+            "value": "400",
+            "label": "Regular"
+          },
+          {
+            "value": "500",
+            "label": "Medium"
+          },
+          {
+            "value": "600",
+            "label": "Semi bold"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "id": "sh_font_body",
+        "label": "Body font family",
+        "default": "Inter"
+      },
+      {
+        "type": "range",
+        "id": "sh_heading_scale",
+        "label": "Heading size scale",
+        "min": 80,
+        "max": 120,
+        "step": 5,
+        "unit": "%",
+        "default": 100
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.logo.name",
     "settings": [
       {

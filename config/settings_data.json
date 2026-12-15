@@ -7,13 +7,13 @@
       "color_schemes": {
         "scheme-1": {
           "settings": {
-            "background": "#FFFFFF",
+            "background": "#FBF6EB",
             "background_gradient": "",
-            "text": "#121212",
-            "button": "#121212",
-            "button_label": "#FFFFFF",
-            "secondary_button_label": "#121212",
-            "shadow": "#121212"
+            "text": "#321B20",
+            "button": "#803842",
+            "button_label": "#FFF8ED",
+            "secondary_button_label": "#321B20",
+            "shadow": "#321B20"
           }
         },
         "scheme-2": {
@@ -172,7 +172,7 @@
       "predictive_search_show_vendor": false,
       "predictive_search_show_price": false,
       "currency_code_enabled": true,
-      "cart_type": "notification",
+      "cart_type": "page",
       "show_vendor": false,
       "show_cart_note": false,
       "cart_drawer_collection": "",
