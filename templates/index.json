@@ -1,75 +1,211 @@
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "hero": {
+      "type": "sh-hero-carousel",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "slide_0": {
+          "type": "slide",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "eyebrow": "01 / The gifting edit",
+            "heading": "A little sweeter together.",
+            "text": "<p>Small-batch mithai and more, made in India for the joy of sharing.</p>",
+            "button_label": "Shop the edit",
+            "button_link": "shopify://collections/all"
           }
         },
-        "button": {
-          "type": "buttons",
+        "slide_1": {
+          "type": "slide",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "eyebrow": "02 / The festive tins",
+            "heading": "Made to be shared.",
+            "text": "<p>Keepsake tins filled with saffron barfi, laddoos and more.</p>",
+            "button_label": "Shop gifting",
+            "button_link": "shopify://collections/all"
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "03 / Savoury corner",
+            "heading": "Something for every table.",
+            "text": "<p>Crunchy kaju, millet crackers and nankhatai for tea time.</p>",
+            "button_label": "Shop savouries",
+            "button_link": "shopify://collections/all"
           }
         }
       },
       "block_order": [
-        "heading",
-        "button"
+        "slide_0",
+        "slide_1",
+        "slide_2"
       ],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "aria_label": "Featured edits",
+        "height": 650,
+        "autoplay": true,
+        "speed": 6
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "trust": {
+      "type": "sh-trust-badges",
+      "blocks": {
+        "badge_0": {
+          "type": "badge",
+          "settings": {
+            "icon": "heart",
+            "title": "Small-batch made",
+            "subtitle": "Made by hand"
+          }
+        },
+        "badge_1": {
+          "type": "badge",
+          "settings": {
+            "icon": "leaf",
+            "title": "Real ingredients",
+            "subtitle": "Real ghee and whole nuts"
+          }
+        },
+        "badge_2": {
+          "type": "badge",
+          "settings": {
+            "icon": "gift",
+            "title": "Ready to gift",
+            "subtitle": "Packed in keepsake tins"
+          }
+        },
+        "badge_3": {
+          "type": "badge",
+          "settings": {
+            "icon": "truck",
+            "title": "Ships across India",
+            "subtitle": "Packed to arrive fresh"
+          }
+        }
+      },
+      "block_order": [
+        "badge_0",
+        "badge_1",
+        "badge_2",
+        "badge_3"
+      ],
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
-        "products_to_show": 8,
-        "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "background": ""
+      }
+    },
+    "favourites": {
+      "type": "sh-editorial-products",
+      "blocks": {
+        "product_0": {
+          "type": "product",
+          "settings": {
+            "title": "Saffron & Pistachio Barfi",
+            "price_label": "From ₹790"
+          }
+        },
+        "product_1": {
+          "type": "product",
+          "settings": {
+            "title": "Cardamom Nankhatai",
+            "price_label": "From ₹460"
+          }
+        },
+        "product_2": {
+          "type": "product",
+          "settings": {
+            "title": "Sesame Millet Crackers",
+            "price_label": "From ₹340"
+          }
+        },
+        "product_3": {
+          "type": "product",
+          "settings": {
+            "title": "Chilli Lime Kaju",
+            "price_label": "From ₹420"
+          }
+        },
+        "product_4": {
+          "type": "product",
+          "settings": {
+            "title": "Rose Coconut Barfi",
+            "price_label": "From ₹640"
+          }
+        },
+        "product_5": {
+          "type": "product",
+          "settings": {
+            "title": "Cocoa Jaggery Laddoo",
+            "price_label": "From ₹680"
+          }
+        }
+      },
+      "block_order": [
+        "product_0",
+        "product_1",
+        "product_2",
+        "product_3",
+        "product_4",
+        "product_5"
+      ],
+      "settings": {
+        "eyebrow": "From the Sona House kitchen",
+        "heading": "Little favourites",
+        "link_label": "View all products",
+        "link_url": "shopify://collections/all",
+        "price_prefix": "From"
+      }
+    },
+    "film": {
+      "type": "sh-film-feature",
+      "settings": {
+        "eyebrow": "A film from our kitchen",
+        "heading": "Good things take time.",
+        "text": "<p>From toasting the nuts to cutting each piece by hand, see how a batch of Sona House mithai comes together.</p>",
+        "link_label": "The making of our mithai",
+        "link_url": "shopify://collections/all",
+        "play_label": "Play film"
+      }
+    },
+    "collections": {
+      "type": "sh-collections",
+      "blocks": {
+        "collection_0": {
+          "type": "collection",
+          "settings": {
+            "title": "Mithai",
+            "link": "shopify://collections/all"
+          }
+        },
+        "collection_1": {
+          "type": "collection",
+          "settings": {
+            "title": "Savouries",
+            "link": "shopify://collections/all"
+          }
+        },
+        "collection_2": {
+          "type": "collection",
+          "settings": {
+            "title": "Gifting",
+            "link": "shopify://collections/all"
+          }
+        }
+      },
+      "block_order": [
+        "collection_0",
+        "collection_1",
+        "collection_2"
+      ],
+      "settings": {
+        "eyebrow": "Something for every table",
+        "heading": "Shop by collection"
       }
     }
   },
   "order": [
-    "image_banner",
-    "featured_collection"
+    "hero",
+    "trust",
+    "favourites",
+    "film",
+    "collections"
   ]
 }
