@@ -1,0 +1,348 @@
+<script src="{{ 'sh-product.js' | asset_url }}" defer="defer"></script>
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign active_media = current_variant.featured_media | default: product.featured_media
+  assign swatch_names = section.settings.swatch_option_names | downcase | split: ','
+  assign breadcrumb_collection = collection
+  if breadcrumb_collection == blank or breadcrumb_collection.handle == 'frontpage'
+    assign breadcrumb_collection = nil
+    for c in product.collections
+      if c.handle != 'frontpage' and c.handle != 'all'
+        assign breadcrumb_collection = c
+        break
+      endif
+    endfor
+  endif
+  assign on_sale = false
+  if current_variant.compare_at_price > current_variant.price
+    assign on_sale = true
+  endif
+-%}
+
+<sh-product
+  class="sh-product"
+  data-section-id="{{ section.id }}"
+  data-product-url="{{ product.url }}"
+  data-money-format="{{ shop.money_format | escape }}"
+  data-badge-format="{{ section.settings.sale_badge_text | escape }}"
+  data-sold-out-text="{{ section.settings.sold_out_text | escape }}"
+  data-unavailable-text="{{ section.settings.unavailable_text | escape }}"
+  data-add-text="{{ section.settings.add_to_cart_text | escape }}"
+  data-added-text="{{ section.settings.added_text | escape }}"
+  {{ section.shopify_attributes }}
+>
+  <div class="sh-container">
+    {%- if section.settings.show_breadcrumbs -%}
+      <nav class="sh-breadcrumbs" aria-label="Breadcrumb">
+        <ol role="list">
+          <li><a href="{{ routes.root_url }}">Home</a></li>
+          {%- if breadcrumb_collection != blank -%}
+            <li><a href="{{ breadcrumb_collection.url }}">{{ breadcrumb_collection.title | escape }}</a></li>
+          {%- endif -%}
+          <li aria-current="page">{{ product.title | escape }}</li>
+        </ol>
+      </nav>
+    {%- endif -%}
+
+    <div class="sh-product__grid">
+      {%- comment -%} ===== Gallery ===== {%- endcomment -%}
+      <div class="sh-gallery" data-sh-gallery>
+        {%- if product.media.size > 1 -%}
+          <ul class="sh-gallery__thumbs" role="list" aria-label="Product images">
+            {%- for media in product.media -%}
+              <li>
+                <button
+                  type="button"
+                  class="sh-gallery__thumb{% if media.id == active_media.id %} is-active{% endif %}"
+                  data-media-id="{{ media.id }}"
+                  aria-label="Show image {{ forloop.index }}"
+                  {% if media.id == active_media.id %}
+                    aria-current="true"
+                  {% endif %}
+                >
+                  {{ media.preview_image | image_url: width: 180 | image_tag: loading: 'lazy', alt: '' }}
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+
+        <div class="sh-gallery__main">
+          <div class="sh-gallery__stage">
+            {%- for media in product.media -%}
+              <div
+                class="sh-gallery__slide{% if media.id == active_media.id %} is-active{% endif %}"
+                data-media-id="{{ media.id }}"
+                data-index="{{ forloop.index }}"
+                data-alt="{{ media.alt | default: product.title | escape }}"
+              >
+                {%- if media.media_type == 'image' -%}
+                  {%- liquid
+                    assign loading = 'lazy'
+                    if media.id == active_media.id
+                      assign loading = 'eager'
+                    endif
+                  -%}
+                  {{
+                    media
+                    | image_url: width: 1400
+                    | image_tag: widths: '500, 700, 900, 1100, 1400', sizes: '(min-width: 990px) 470px, 100vw', loading: loading, class: 'sh-gallery__image'
+                  }}
+                {%- else -%}
+                  {{ media | media_tag: image_size: '1400x' }}
+                {%- endif -%}
+              </div>
+            {%- else -%}
+              <div class="sh-gallery__slide is-active">
+                {{ 'product-1' | placeholder_svg_tag: 'sh-gallery__image sh-placeholder' }}
+              </div>
+            {%- endfor -%}
+          </div>
+          {%- assign media_count = product.media.size | at_least: 1 -%}
+          {%- assign active_index = 1 -%}
+          {%- for media in product.media -%}
+            {%- if media.id == active_media.id -%}{%- assign active_index = forloop.index -%}{%- endif -%}
+          {%- endfor -%}
+          <div class="sh-gallery__caption">
+            <span data-sh-gallery-count>
+              {%- if active_index < 10 %}0{% endif %}{{ active_index }} / {% if media_count < 10 %}0{% endif %}{{ media_count -}}
+            </span>
+            <span data-sh-gallery-alt>{{ active_media.alt | default: product.title | escape }}</span>
+          </div>
+        </div>
+      </div>
+
+      {%- comment -%} ===== Purchase panel ===== {%- endcomment -%}
+      <div class="sh-buy">
+        {%- assign eyebrow = section.settings.eyebrow | default: product.type -%}
+        {%- if eyebrow != blank -%}
+          <p class="sh-eyebrow">{{ eyebrow | escape }}</p>
+        {%- endif -%}
+        <h1 class="sh-buy__title">{{ product.title | escape }}</h1>
+
+        <div class="sh-price" data-sh-price>
+          <span class="sh-price__current" data-sh-price-current>{{ current_variant.price | money_without_trailing_zeros }}</span>
+          <s class="sh-price__compare" data-sh-price-compare {% unless on_sale %}hidden{% endunless %}>
+            {%- if on_sale %}{{ current_variant.compare_at_price | money_without_trailing_zeros }}{% endif -%}
+          </s>
+          <span class="sh-badge" data-sh-sale-badge {% unless on_sale %}hidden{% endunless %}>
+            {%- if on_sale -%}
+              {%- assign saving = current_variant.compare_at_price | minus: current_variant.price | times: 100 | divided_by: current_variant.compare_at_price -%}
+              {{- section.settings.sale_badge_text | replace: '[percent]', saving | escape -}}
+            {%- endif -%}
+          </span>
+          {%- if section.settings.tax_text != blank -%}
+            <span class="sh-price__tax">{{ section.settings.tax_text | escape }}</span>
+          {%- endif -%}
+        </div>
+
+        {%- if product.description != blank -%}
+          <div class="sh-buy__description rte">{{ product.description }}</div>
+        {%- endif -%}
+
+        <hr class="sh-divider">
+
+        {%- unless product.has_only_default_variant -%}
+          <div class="sh-options">
+            {%- for option in product.options_with_values -%}
+              {%- liquid
+                assign option_index = forloop.index0
+                assign option_name = option.name | downcase
+                assign is_swatch = false
+                for n in swatch_names
+                  assign n_clean = n | strip
+                  if n_clean != blank and option_name contains n_clean
+                    assign is_swatch = true
+                  endif
+                endfor
+              -%}
+              <fieldset class="sh-option" data-sh-option="{{ option_index }}">
+                <legend class="sh-option__legend">
+                  {{ option.name | escape }}: <span data-sh-option-selected>{{ option.selected_value | escape }}</span>
+                </legend>
+                <div class="sh-option__values {% if is_swatch %}sh-option__values--swatch{% else %}sh-option__values--pill{% endif %}">
+                  {%- for value in option.values -%}
+                    {%- liquid
+                      assign input_id = section.id | append: '-' | append: option_index | append: '-' | append: forloop.index0
+                      assign swatch_color = ''
+                      if is_swatch
+                        if value.swatch.color
+                          assign swatch_color = value.swatch.color
+                        else
+                          assign map_lines = section.settings.swatch_colors | newline_to_br | split: '<br />'
+                          for line in map_lines
+                            assign pair = line | split: ':'
+                            assign key = pair[0] | strip | downcase
+                            assign value_down = value | downcase
+                            if key == value_down
+                              assign swatch_color = pair[1] | strip
+                            endif
+                          endfor
+                          if swatch_color == ''
+                            assign swatch_color = value | handle
+                          endif
+                        endif
+                      endif
+                    -%}
+                    <input
+                      type="radio"
+                      class="sh-option__input"
+                      id="{{ input_id }}"
+                      name="{{ section.id }}-option-{{ option_index }}"
+                      value="{{ value | escape }}"
+                      {% if option.selected_value == value %}
+                        checked
+                      {% endif %}
+                    >
+                    {%- if is_swatch -%}
+                      <label
+                        for="{{ input_id }}"
+                        class="sh-swatch{% unless value.available %} is-unavailable{% endunless %}"
+                        style="--sh-swatch: {{ swatch_color }};{% if value.swatch.image %} --sh-swatch-image: url({{ value.swatch.image | image_url: width: 80 }});{% endif %}"
+                        title="{{ value | escape }}"
+                      >
+                        <span class="visually-hidden">
+                          {{- value | escape }}<span data-sh-sold-suffix>{% unless value.available %} · {{ section.settings.sold_out_text | escape }}{% endunless %}</span>
+                        </span>
+                      </label>
+                    {%- else -%}
+                      <label
+                        for="{{ input_id }}"
+                        class="sh-pill{% unless value.available %} is-unavailable{% endunless %}"
+                      >
+                        {{- value | escape -}}
+                        <span data-sh-sold-suffix>{% unless value.available %} · {{ section.settings.sold_out_text | escape }}{% endunless %}</span>
+                      </label>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              </fieldset>
+            {%- endfor -%}
+          </div>
+        {%- endunless -%}
+
+        {%- form 'product', product, class: 'sh-buy__form', data-sh-product-form: '', novalidate: 'novalidate' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}" data-sh-variant-id>
+          <div class="sh-buy__row">
+            <div class="sh-qty">
+              <button type="button" class="sh-qty__btn" data-sh-qty="-1" aria-label="Decrease quantity">
+                {%- render 'sh-icon', icon: 'minus' -%}
+              </button>
+              <label class="visually-hidden" for="ShQty-{{ section.id }}">Quantity</label>
+              <input
+                class="sh-qty__input"
+                type="number"
+                id="ShQty-{{ section.id }}"
+                name="quantity"
+                value="1"
+                min="1"
+                inputmode="numeric"
+              >
+              <button type="button" class="sh-qty__btn" data-sh-qty="1" aria-label="Increase quantity">
+                {%- render 'sh-icon', icon: 'plus' -%}
+              </button>
+            </div>
+            <button
+              type="submit"
+              name="add"
+              class="sh-atc"
+              data-sh-atc
+              {% unless current_variant.available %}
+                disabled
+              {% endunless %}
+            >
+              <span class="sh-atc__label" data-sh-atc-label>
+                {%- if current_variant.available -%}
+                  {{ section.settings.add_to_cart_text | escape }}
+                {%- else -%}
+                  {{ section.settings.sold_out_text | escape }}
+                {%- endif -%}
+              </span>
+              <span class="sh-atc__price" data-sh-atc-price>{{ current_variant.price | money_without_trailing_zeros }}</span>
+              <span class="sh-atc__spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="sh-buy__message" role="status" aria-live="polite" data-sh-form-message hidden></p>
+        {%- endform -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <div class="sh-accordions">
+            {%- for block in section.blocks -%}
+              <details class="sh-accordion" {{ block.shopify_attributes }}>
+                <summary class="sh-accordion__summary">
+                  <span>{{ block.settings.heading | escape }}</span>
+                  <span class="sh-accordion__icon">{% render 'sh-icon', icon: 'plus' %}</span>
+                </summary>
+                <div class="sh-accordion__content rte">
+                  {{ block.settings.content }}
+                  {%- if block.settings.page != blank -%}{{ block.settings.page.content }}{%- endif -%}
+                </div>
+              </details>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+
+  <script type="application/json" data-sh-variants>
+    {{ product.variants | json }}
+  </script>
+</sh-product>
+
+{% schema %}
+{
+  "name": "SH Product details",
+  "tag": "section",
+  "class": "sh-section-product",
+  "settings": [
+    { "type": "checkbox", "id": "show_breadcrumbs", "label": "Show breadcrumbs", "default": true },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Small-batch mithai / Bestseller",
+      "info": "Leave blank to use the product type."
+    },
+    { "type": "text", "id": "tax_text", "label": "Text next to price", "default": "Inclusive of all taxes" },
+    {
+      "type": "text",
+      "id": "sale_badge_text",
+      "label": "Sale badge text",
+      "default": "Sale · [percent]% off",
+      "info": "[percent] is replaced with the discount. Badge shows only when the selected variant has a compare-at price."
+    },
+    { "type": "header", "content": "Variant pickers" },
+    {
+      "type": "text",
+      "id": "swatch_option_names",
+      "label": "Show these options as colour swatches",
+      "default": "colour,color",
+      "info": "Comma separated. Matches if the option name contains the word. All other options show as buttons."
+    },
+    {
+      "type": "textarea",
+      "id": "swatch_colors",
+      "label": "Swatch colours",
+      "default": "Saffron: #D09342\nRose: #B97980\nPlum: #633344",
+      "info": "One per line, as Value: #hex. Shopify's own swatch colours (if set on the product) take priority."
+    },
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "add_to_cart_text", "label": "Add to cart text", "default": "Add to bag" },
+    { "type": "text", "id": "added_text", "label": "Added text", "default": "Added to bag" },
+    { "type": "text", "id": "sold_out_text", "label": "Sold out text", "default": "Sold out" },
+    { "type": "text", "id": "unavailable_text", "label": "Unavailable text", "default": "Unavailable" }
+  ],
+  "blocks": [
+    {
+      "type": "accordion",
+      "name": "Accordion",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Ingredients & allergens" },
+        { "type": "richtext", "id": "content", "label": "Content" },
+        { "type": "page", "id": "page", "label": "Content from page (optional)" }
+      ]
+    }
+  ]
+}
+{% endschema %}

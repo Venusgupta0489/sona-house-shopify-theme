@@ -1,0 +1,122 @@
+{%- liquid
+  assign has_video = false
+  if section.settings.video != blank or section.settings.video_url != blank
+    assign has_video = true
+  endif
+-%}
+<sh-film class="sh-film" style="--sh-film-bg: {{ section.settings.background | default: 'var(--sh-color-sand)' }};" {{ section.shopify_attributes }}>
+  <div class="sh-container sh-film__grid">
+    <div class="sh-film__story">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="sh-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      <h2 class="sh-h2 sh-film__heading">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}
+        <div class="sh-film__text">{{ section.settings.text }}</div>
+      {%- endif -%}
+      {%- if section.settings.link_label != blank -%}
+        <a href="{{ section.settings.link_url | default: '#' }}" class="sh-eyebrow sh-film__link">
+          {{- section.settings.link_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="sh-film__media">
+      <div class="sh-film__poster" data-sh-film-poster>
+        {%- if section.settings.poster != blank -%}
+          {{
+            section.settings.poster
+            | image_url: width: 1600
+            | image_tag: widths: '600, 900, 1200, 1600', sizes: '(min-width: 990px) 680px, 100vw', loading: 'lazy', class: 'sh-film__image'
+          }}
+        {%- else -%}
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'sh-film__image sh-placeholder' }}
+        {%- endif -%}
+        {%- if has_video -%}
+          <button type="button" class="sh-film__play" data-sh-film-play aria-label="{{ section.settings.play_label | escape }}">
+            {%- render 'sh-icon', icon: 'play' -%}
+          </button>
+        {%- else -%}
+          <span class="sh-film__play" aria-hidden="true">{%- render 'sh-icon', icon: 'play' -%}</span>
+        {%- endif -%}
+      </div>
+      {%- if has_video -%}
+        <template data-sh-film-template>
+          {%- if section.settings.video != blank -%}
+            {{ section.settings.video | video_tag: autoplay: true, controls: true, playsinline: true, class: 'sh-film__video' }}
+          {%- elsif section.settings.video_url.type == 'youtube' -%}
+            <iframe
+              class="sh-film__video"
+              src="https://www.youtube.com/embed/{{ section.settings.video_url.id }}?autoplay=1&rel=0"
+              title="{{ section.settings.heading | escape }}"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          {%- else -%}
+            <iframe
+              class="sh-film__video"
+              src="https://player.vimeo.com/video/{{ section.settings.video_url.id }}?autoplay=1"
+              title="{{ section.settings.heading | escape }}"
+              allow="autoplay; fullscreen; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          {%- endif -%}
+        </template>
+      {%- endif -%}
+    </div>
+  </div>
+</sh-film>
+
+<script>
+  if (!customElements.get('sh-film')) {
+    customElements.define(
+      'sh-film',
+      class extends HTMLElement {
+        connectedCallback() {
+          const btn = this.querySelector('[data-sh-film-play]');
+          const tpl = this.querySelector('[data-sh-film-template]');
+          const poster = this.querySelector('[data-sh-film-poster]');
+          if (!btn || !tpl) return;
+          btn.addEventListener('click', () => {
+            poster.innerHTML = '';
+            poster.appendChild(tpl.content.cloneNode(true));
+            poster.classList.add('is-playing');
+            const v = poster.querySelector('video');
+            if (v) v.play();
+          });
+        }
+      }
+    );
+  }
+</script>
+
+{% schema %}
+{
+  "name": "SH Film feature",
+  "tag": "section",
+  "class": "sh-section-film",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "A film from our kitchen" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Good things take time." },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>From toasting the nuts to cutting each piece by hand, see how a batch of Sona House mithai comes together.</p>"
+    },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "The making of our mithai" },
+    { "type": "url", "id": "link_url", "label": "Link" },
+    { "type": "image_picker", "id": "poster", "label": "Poster image" },
+    { "type": "video", "id": "video", "label": "Shopify-hosted video" },
+    {
+      "type": "video_url",
+      "id": "video_url",
+      "label": "…or YouTube / Vimeo URL",
+      "accept": ["youtube", "vimeo"]
+    },
+    { "type": "text", "id": "play_label", "label": "Play button label (screen readers)", "default": "Play film" },
+    { "type": "color", "id": "background", "label": "Background (blank = theme Sand)" }
+  ],
+  "presets": [{ "name": "SH Film feature" }]
+}
+{% endschema %}

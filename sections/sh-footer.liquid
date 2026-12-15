@@ -1,0 +1,126 @@
+<footer class="sh-footer" style="--sh-footer-bg: {{ section.settings.background | default: 'var(--sh-color-plum)' }};" {{ section.shopify_attributes }}>
+  <div class="sh-container">
+    <div class="sh-footer__columns">
+      <div class="sh-footer__about">
+        <a href="{{ routes.root_url }}" class="sh-footer__logo">
+          {%- render 'sh-wordmark', logo: section.settings.logo, text: section.settings.logo_text, width: 188 -%}
+        </a>
+        {%- if section.settings.tagline != blank -%}
+          <div class="sh-footer__tagline">{{ section.settings.tagline }}</div>
+        {%- endif -%}
+        {%- if section.settings.social_label != blank -%}
+          <a class="sh-link-arrow sh-link-arrow--light" href="{{ section.settings.social_url | default: '#' }}" target="_blank" rel="noopener">
+            {{- section.settings.social_label | escape -}}
+            {%- render 'sh-icon', icon: 'arrow-up-right' -%}
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'menu' -%}
+            <div class="sh-footer__menu" {{ block.shopify_attributes }}>
+              <p class="sh-eyebrow sh-eyebrow--gold">{{ block.settings.heading | escape }}</p>
+              <ul role="list">
+                {%- for link in block.settings.menu.links -%}
+                  <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- when 'newsletter' -%}
+            <div class="sh-footer__newsletter" {{ block.shopify_attributes }}>
+              <h2 class="sh-footer__news-heading">{{ block.settings.heading | escape }}</h2>
+              {%- if block.settings.text != blank -%}
+                <p class="sh-footer__news-text">{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+              {%- form 'customer', id: 'ShNewsletter', class: 'sh-newsletter' -%}
+                <input type="hidden" name="contact[tags]" value="newsletter">
+                <label for="ShNewsletterEmail" class="visually-hidden">{{ block.settings.placeholder | escape }}</label>
+                <input
+                  id="ShNewsletterEmail"
+                  type="email"
+                  name="contact[email]"
+                  required
+                  autocomplete="email"
+                  placeholder="{{ block.settings.placeholder | escape }}"
+                  class="sh-newsletter__input"
+                >
+                <button type="submit" class="sh-newsletter__btn">
+                  {{- block.settings.button_label | escape -}}
+                  {%- render 'sh-icon', icon: 'arrow-up-right' -%}
+                </button>
+                {%- if form.posted_successfully? -%}
+                  <p class="sh-newsletter__msg" role="status">{{ block.settings.success | escape }}</p>
+                {%- elsif form.errors -%}
+                  <p class="sh-newsletter__msg" role="alert">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>
+                {%- endif -%}
+              {%- endform -%}
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="sh-footer__legal">
+      <p>© {{ 'now' | date: '%Y' }} {{ section.settings.copyright | default: shop.name | escape }}</p>
+      <p class="sh-footer__legal-links">
+        {%- if section.settings.privacy_label != blank -%}
+          <a href="{{ section.settings.privacy_url | default: shop.privacy_policy.url | default: '#' }}">{{ section.settings.privacy_label | escape }}</a>
+        {%- endif -%}
+        {%- if section.settings.privacy_label != blank and section.settings.terms_label != blank -%}
+          <span aria-hidden="true">/</span>
+        {%- endif -%}
+        {%- if section.settings.terms_label != blank -%}
+          <a href="{{ section.settings.terms_url | default: shop.terms_of_service.url | default: '#' }}">{{ section.settings.terms_label | escape }}</a>
+        {%- endif -%}
+      </p>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "SH Footer",
+  "class": "sh-section-footer",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo image (optional)" },
+    { "type": "text", "id": "logo_text", "label": "Wordmark text", "default": "sona house" },
+    {
+      "type": "richtext",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "<p>Indian sweets, savouries and gifts for the good things in life.</p>"
+    },
+    { "type": "text", "id": "social_label", "label": "Social link label", "default": "Instagram" },
+    { "type": "url", "id": "social_url", "label": "Social link" },
+    { "type": "text", "id": "copyright", "label": "Copyright name", "default": "Sona House" },
+    { "type": "text", "id": "privacy_label", "label": "Privacy label", "default": "Privacy" },
+    { "type": "url", "id": "privacy_url", "label": "Privacy link" },
+    { "type": "text", "id": "terms_label", "label": "Terms label", "default": "Terms" },
+    { "type": "url", "id": "terms_url", "label": "Terms link" },
+    { "type": "color", "id": "background", "label": "Background (blank = theme Plum)" }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu column",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Explore" },
+        { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "A little good news" },
+        { "type": "text", "id": "text", "label": "Text", "default": "New batches, gifting edits and notes from our kitchen." },
+        { "type": "text", "id": "placeholder", "label": "Placeholder", "default": "Your email address" },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Sign up" },
+        { "type": "text", "id": "success", "label": "Success message", "default": "Thanks for signing up!" }
+      ]
+    }
+  ],
+  "max_blocks": 4
+}
+{% endschema %}

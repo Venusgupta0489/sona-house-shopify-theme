@@ -1,0 +1,89 @@
+{%- liquid
+  assign b = section.blocks
+  assign prefix = section.settings.price_prefix
+-%}
+<div class="sh-editorial" {{ section.shopify_attributes }}>
+  <div class="sh-container">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="sh-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+    {%- endif -%}
+    <div class="sh-section-heading">
+      <h2 class="sh-h2">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.link_label != blank -%}
+        <a
+          class="sh-link-arrow"
+          href="{{ section.settings.link_url | default: routes.all_products_collection_url }}"
+        >
+          {{- section.settings.link_label | escape -}}
+          {%- render 'sh-icon', icon: 'arrow-up-right' -%}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="sh-editorial__grid">
+      <div class="sh-editorial__col sh-editorial__col--left">
+        {%- if b[0] -%}{% render 'sh-product-card', card_block: b[0], size: 'large', prefix: prefix %}{%- endif -%}
+        {%- if b[1] or b[2] -%}
+          <div class="sh-editorial__pair">
+            {%- if b[1] -%}{% render 'sh-product-card', card_block: b[1], size: 'small', prefix: prefix %}{%- endif -%}
+            {%- if b[2] -%}{% render 'sh-product-card', card_block: b[2], size: 'small', prefix: prefix %}{%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+      <div class="sh-editorial__col sh-editorial__col--right">
+        {%- if b[3] or b[4] -%}
+          <div class="sh-editorial__pair">
+            {%- if b[3] -%}{% render 'sh-product-card', card_block: b[3], size: 'small', prefix: prefix %}{%- endif -%}
+            {%- if b[4] -%}{% render 'sh-product-card', card_block: b[4], size: 'small', prefix: prefix %}{%- endif -%}
+          </div>
+        {%- endif -%}
+        {%- if b[5] -%}{% render 'sh-product-card', card_block: b[5], size: 'large', prefix: prefix %}{%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "SH Editorial products",
+  "tag": "section",
+  "class": "sh-section-editorial",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "From the Sona House kitchen" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Little favourites" },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "View all products" },
+    { "type": "url", "id": "link_url", "label": "Link" },
+    { "type": "text", "id": "price_prefix", "label": "Price prefix", "default": "From" },
+    {
+      "type": "paragraph",
+      "content": "Block order sets the layout: 1 = large (left), 2–3 = small (left), 4–5 = small (right), 6 = large (right)."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "image_picker", "id": "image", "label": "Custom image (optional)" },
+        { "type": "text", "id": "title", "label": "Custom title (optional)" },
+        { "type": "text", "id": "price_label", "label": "Custom price text (optional)", "info": "Example: From ₹790" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "SH Editorial products",
+      "blocks": [
+        { "type": "product", "settings": { "title": "Saffron & Pistachio Barfi", "price_label": "From ₹790" } },
+        { "type": "product", "settings": { "title": "Cardamom Nankhatai", "price_label": "From ₹460" } },
+        { "type": "product", "settings": { "title": "Sesame Millet Crackers", "price_label": "From ₹340" } },
+        { "type": "product", "settings": { "title": "Chilli Lime Kaju", "price_label": "From ₹420" } },
+        { "type": "product", "settings": { "title": "Rose Coconut Barfi", "price_label": "From ₹640" } },
+        { "type": "product", "settings": { "title": "Cocoa Jaggery Laddoo", "price_label": "From ₹680" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,115 @@
+{%- liquid
+  assign overlay = false
+  if template.name == 'index' and section.settings.transparent_on_home
+    assign overlay = true
+  endif
+-%}
+<div class="sh-header-wrap{% if overlay %} sh-header-wrap--overlay{% endif %}" {{ section.shopify_attributes }}>
+  <header class="sh-header{% if overlay %} sh-header--overlay{% endif %}" data-sh-header>
+    <div class="sh-header__inner">
+      <button
+        type="button"
+        class="sh-header__menu-toggle"
+        aria-controls="ShMobileMenu-{{ section.id }}"
+        aria-expanded="false"
+        data-sh-menu-open
+      >
+        {%- render 'sh-icon', icon: 'menu' -%}
+        <span class="visually-hidden">Open menu</span>
+      </button>
+
+      <nav class="sh-header__nav" aria-label="Main">
+        <ul class="sh-header__links" role="list">
+          {%- for link in section.settings.menu.links -%}
+            <li>
+              <a
+                href="{{ link.url }}"
+                class="sh-header__link{% if link.active %} is-active{% endif %}"
+                {% if link.current %}
+                  aria-current="page"
+                {% endif %}
+              >
+                {{- link.title | escape -}}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+
+      <a href="{{ routes.root_url }}" class="sh-header__logo">
+        {%- if request.page_type == 'index' -%}<h1 class="sh-header__logo-h1">{%- endif -%}
+        {%- render 'sh-wordmark', logo: section.settings.logo, text: section.settings.logo_text, width: section.settings.logo_width -%}
+        {%- if request.page_type == 'index' -%}</h1>{%- endif -%}
+      </a>
+
+      <div class="sh-header__actions">
+        <a href="{{ routes.search_url }}" class="sh-header__icon" aria-label="Search">
+          {%- render 'sh-icon', icon: 'search' -%}
+        </a>
+        <a href="{{ routes.cart_url }}" class="sh-header__bag" aria-label="Bag">
+          {%- render 'sh-icon', icon: 'bag' -%}
+          <span class="sh-header__bag-label">
+            {{- section.settings.bag_label | escape }} (<span data-sh-cart-count>{{ cart.item_count }}</span>)
+          </span>
+          <span class="sh-header__bag-count" aria-hidden="true" data-sh-cart-count>{{ cart.item_count }}</span>
+        </a>
+      </div>
+    </div>
+    {%- comment -%} Dawn cart scripts re-render #cart-icon-bubble; keep a hidden target so they never break. {%- endcomment -%}
+    <div id="cart-icon-bubble" hidden></div>
+  </header>
+
+  <div class="sh-mobile-menu" id="ShMobileMenu-{{ section.id }}" hidden data-sh-mobile-menu>
+    <div class="sh-mobile-menu__panel" role="dialog" aria-modal="true" aria-label="Menu">
+      <div class="sh-mobile-menu__top">
+        {%- render 'sh-wordmark', logo: section.settings.logo, text: section.settings.logo_text, width: section.settings.logo_width -%}
+        <button type="button" class="sh-mobile-menu__close" data-sh-menu-close>
+          {%- render 'sh-icon', icon: 'close' -%}
+          <span class="visually-hidden">Close menu</span>
+        </button>
+      </div>
+      <ul class="sh-mobile-menu__links" role="list">
+        {%- for link in section.settings.menu.links -%}
+          <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+        {%- endfor -%}
+        <li><a href="{{ routes.search_url }}">Search</a></li>
+        <li><a href="{{ routes.cart_url }}">{{ section.settings.bag_label | escape }} (<span data-sh-cart-count>{{ cart.item_count }}</span>)</a></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "SH Header",
+  "class": "sh-section-header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu",
+      "info": "Design uses: Shop, Gifting, Our story"
+    },
+    { "type": "image_picker", "id": "logo", "label": "Logo image (optional)" },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo image width",
+      "min": 80,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 188
+    },
+    { "type": "text", "id": "logo_text", "label": "Wordmark text", "default": "sona house" },
+    { "type": "text", "id": "bag_label", "label": "Bag label", "default": "Bag" },
+    {
+      "type": "checkbox",
+      "id": "transparent_on_home",
+      "label": "Transparent header over the homepage hero",
+      "default": true
+    }
+  ]
+}
+{% endschema %}
