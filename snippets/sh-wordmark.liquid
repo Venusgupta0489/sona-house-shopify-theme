@@ -1,0 +1,11 @@
+{%- comment -%}
+  Usage: {% render 'sh-wordmark', logo: section.settings.logo, text: section.settings.logo_text, width: 188 %}
+{%- endcomment -%}
+<span class="sh-wordmark">
+  {%- if logo != blank -%}
+    {{ logo | image_url: width: 600 | image_tag: class: 'sh-wordmark__image', alt: shop.name, loading: 'eager', width: width }}
+  {%- else -%}
+    {%- render 'sh-icon', icon: 'sun' -%}
+    <span class="sh-wordmark__text">{{ text | default: shop.name }}</span>
+  {%- endif -%}
+</span>

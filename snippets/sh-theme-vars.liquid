@@ -1,0 +1,50 @@
+{%- comment -%}
+  Sona House design tokens.
+  All colours and fonts come from Theme settings > "Sona House design tokens"
+  and are shared by every sh-* section on the homepage and product page.
+{%- endcomment -%}
+{%- liquid
+  assign heading_font = settings.sh_font_heading | default: 'Cormorant Garamond'
+  assign body_font = settings.sh_font_body | default: 'Inter'
+  assign heading_weight = settings.sh_font_heading_weight | default: '500'
+  assign scale = settings.sh_heading_scale | default: 100 | divided_by: 100.0
+-%}
+{%- if settings.sh_load_google_fonts -%}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family={{ heading_font | replace: ' ', '+' }}:ital,wght@0,400;0,500;0,600;1,400&family={{ body_font | replace: ' ', '+' }}:wght@400;500;600&display=swap"
+  >
+{%- endif -%}
+<style>
+  :root {
+    --sh-color-ink: {{ settings.sh_color_ink }};
+    --sh-color-plum: {{ settings.sh_color_plum }};
+    --sh-color-wine: {{ settings.sh_color_wine }};
+    --sh-color-cream: {{ settings.sh_color_cream }};
+    --sh-color-light: {{ settings.sh_color_light }};
+    --sh-color-blush: {{ settings.sh_color_blush }};
+    --sh-color-sand: {{ settings.sh_color_sand }};
+    --sh-color-gold: {{ settings.sh_color_gold }};
+    --sh-color-muted: {{ settings.sh_color_muted }};
+    --sh-color-border: {{ settings.sh_color_border }};
+    --sh-color-disabled-bg: {{ settings.sh_color_disabled_bg }};
+    --sh-color-disabled-text: {{ settings.sh_color_disabled_text }};
+    --sh-color-sale: {{ settings.sh_color_sale }};
+
+    --sh-font-heading: '{{ heading_font }}', 'Cormorant Garamond', Georgia, serif;
+    --sh-font-heading-weight: {{ heading_weight }};
+    --sh-font-body: '{{ body_font }}', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --sh-heading-scale: {{ scale }};
+
+    --sh-page-gutter: 72px;
+    --sh-page-max: 1440px;
+  }
+  @media screen and (max-width: 989px) {
+    :root { --sh-page-gutter: 32px; }
+  }
+  @media screen and (max-width: 749px) {
+    :root { --sh-page-gutter: 20px; }
+  }
+</style>

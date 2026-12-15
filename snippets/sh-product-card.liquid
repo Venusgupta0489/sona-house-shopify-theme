@@ -1,0 +1,51 @@
+{%- comment -%}
+  Editorial product card.
+  - card_block: block with settings product, image, title, price_label
+  - size: 'large' | 'small'
+{%- endcomment -%}
+{%- liquid
+  assign p = card_block.settings.product
+  assign title = card_block.settings.title
+  if title == blank and p != blank
+    assign title = p.title
+  endif
+  assign url = '#'
+  if p != blank
+    assign url = p.url
+  endif
+  assign img = card_block.settings.image
+  if img == blank and p != blank
+    assign img = p.featured_media.preview_image
+  endif
+  if size == 'large'
+    assign sizes = '(min-width: 990px) 460px, (min-width: 750px) 45vw, 100vw'
+  else
+    assign sizes = '(min-width: 990px) 170px, 45vw'
+  endif
+-%}
+<a href="{{ url }}" class="sh-card sh-card--{{ size }}" {{ card_block.shopify_attributes }}>
+  <span class="sh-card__media">
+    {%- if img != blank -%}
+      {{
+        img
+        | image_url: width: 1200
+        | image_tag: widths: '200, 340, 460, 700, 920, 1200', sizes: sizes, loading: 'lazy', class: 'sh-card__image', alt: title
+      }}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'sh-card__image sh-placeholder' }}
+    {%- endif -%}
+  </span>
+  <span class="sh-card__caption">
+    <span class="sh-card__title">{{ title | default: 'Product title' | escape }}</span>
+    <span class="sh-card__price">
+      {%- if card_block.settings.price_label != blank -%}
+        {{ card_block.settings.price_label | escape }}
+      {%- elsif p != blank -%}
+        {%- if p.price_varies -%}{{ prefix }} {% endif -%}
+        {{- p.price_min | money_without_trailing_zeros -}}
+      {%- else -%}
+        {{ prefix }} {{ 79000 | money_without_trailing_zeros }}
+      {%- endif -%}
+    </span>
+  </span>
+</a>
